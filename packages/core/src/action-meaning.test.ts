@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest";
+import { explainAchievementImpact, type Achievement } from ".";
+describe("Action Meaning", () => it("explains skill and verified project impact", () => { const a:Achievement={id:"a",source:"GitHub",title:"Project",category:"project",occurredAt:"2026",verification:"verified",evidence:[],skills:[{skillId:"python",confidence:.8,contribution:30}],metadata:{},createdAt:"2026"}; const impact=explainAchievementImpact(a,[{roadmapItemId:"project",achievementId:"a",outcome:"completed",matchedSkills:["python"],confidence:24,reason:"ok"}]); expect(impact.skillEffects[0]).toEqual({skillId:"python",confidencePoints:24}); expect(impact.roadmapEffects[0]).toContain("completed"); }));

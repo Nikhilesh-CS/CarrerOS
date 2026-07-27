@@ -1,0 +1,3 @@
+import { describe, expect, it } from "vitest";
+import { generateMentorGuidance, type RoadmapItem, type SkillSnapshot } from ".";
+describe("mentor guidance", () => it("explains its recommendation from roadmap state and evidence", () => { const roadmap: RoadmapItem[] = [{id:"linux",semester:1,title:"Linux",kind:"skill",description:"",skillIds:["linux"],prerequisiteIds:[],status:"not-started"}]; const skills: SkillSnapshot[] = [{id:"networking",name:"Networking",score:20,level:"Practicing",evidenceCount:1,sources:["Manual"]}]; const advice = generateMentorGuidance(roadmap, skills); expect(advice).toMatchObject({ nextActionId:"linux", weakSkills:["Networking"] }); }));

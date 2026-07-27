@@ -1,0 +1,6 @@
+{
+  "name": "@careeros/connectors",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module"
+}

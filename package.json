@@ -1,0 +1,22 @@
+{
+  "name": "careeros",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first, open-source career intelligence platform.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @careeros/desktop run dev",
+    "build": "npm --workspace @careeros/desktop run build",
+    "package:win": "npm --workspace @careeros/desktop run package:win",
+    "typecheck": "npm --workspace @careeros/desktop run typecheck",
+    "test": "vitest run packages",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "vitest": "^4.1.10"
+  }
+}
