@@ -1,8 +1,10 @@
 const { app, BrowserWindow, ipcMain, safeStorage } = require("electron");
 const fs = require("fs");
 const path = require("path");
+const { CompanionServer } = require("./companion-server.cjs");
 
 const allowedCredentialIds = new Set(["github-oauth"]);
+let companionServer;
 
 function credentialFile() {
   return path.join(app.getPath("userData"), "credentials.enc.json");
@@ -49,11 +51,6 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  ipcMain.handle("careeros:credential:get", (_event, id) => {
-    assertCredentialId(id);
-    const encoded = readCredentials()[id];
-    return encoded ? safeStorage.decryptString(Buffer.from(encoded, "base64")) : null;
-  });
   ipcMain.handle("careeros:credential:has", (_event, id) => {
     assertCredentialId(id);
     return Boolean(readCredentials()[id]);
@@ -74,7 +71,14 @@ app.whenReady().then(() => {
   ipcMain.handle("careeros:github:sync", syncGitHubFromStoredCredential);
   ipcMain.handle("careeros:github:start", (_event, clientId) => startGitHubDeviceFlow(clientId));
   ipcMain.handle("careeros:github:complete", (_event, clientId, device) => completeGitHubDeviceFlow(clientId, device));
+  companionServer = new CompanionServer({ userData: app.getPath("userData"), safeStorage });
+  companionServer.restore().catch(() => undefined);
+  ipcMain.handle("careeros:companion:status", () => companionServer.publicStatus());
+  ipcMain.handle("careeros:companion:publish", (_event, snapshot) => companionServer.publish(snapshot));
+  ipcMain.handle("careeros:companion:pair", (_event, snapshot) => companionServer.beginPairing(snapshot));
+  ipcMain.handle("careeros:companion:revoke-all", () => companionServer.clearDevices());
   createWindow();
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
+app.on("before-quit", () => { companionServer?.stop(); });
 app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
